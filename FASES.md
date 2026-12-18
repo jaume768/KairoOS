@@ -2,7 +2,7 @@
 
 Actualizado el 18 de diciembre de 2026.
 
-**Fase 1 desplegada. Quedan pendientes las credenciales de las integraciones permanentes.** El siguiente paso es conectar Shopify desde Ajustes y comprobar que el estado cambie de «Carga manual» a «Shopify conectado». Después se activará OpenAI. La fase 2 todavía no ha empezado.
+**Fase 1 desplegada. OpenAI activo en producción. Pendiente la conexión permanente a Shopify.** El siguiente paso es conectar Shopify desde Ajustes y comprobar que el estado cambie de «Carga manual» a «Shopify conectado». La fase 2 todavía no ha empezado.
 
 - Panel privado en [admin.kazairo.com](https://admin.kazairo.com).
 - Código en `/home/corsoft/proyectos/kairo-os`. Despliegue en `/srv/kairo-os` del mismo servidor que JaumeLeveling y Sinia Digital.
@@ -23,7 +23,8 @@ Actualizado el 18 de diciembre de 2026.
 - [ ] Cambiar la contraseña inicial y activar y probar 2FA con el dispositivo del administrador.
 - [ ] Introducir costes reales. Comprobar el primer pedido cobrado con gastos, tasas y descuentos reales.
 - [ ] Instalar la aplicación propia en Shopify, introducir las credenciales en Ajustes y verificar la primera sincronización automática. El token del chat no se comparte con el servidor.
-- [ ] Conectar OpenAI, verificar la cuota y realizar una consulta real. El asistente local funciona mientras tanto.
+- [x] OpenAI conectado en producción con GPT-6.3 Astra (`gpt-6.3-astra`) y razonamiento bajo. Verificados el acceso, la lectura de la clave cifrada y dos respuestas con datos ficticios. El modo local sigue disponible al desconectar la clave.
+- [ ] Rotar la clave inicial desde el panel y revisar el presupuesto de uso del proyecto.
 - [ ] Definir copia cifrada fuera del servidor y realizar una prueba de recuperación completa.
 
 ### Cómo activar Shopify
@@ -33,9 +34,9 @@ Actualizado el 18 de diciembre de 2026.
 3. En el panel de producción entrar en Ajustes → Shopify, introducir Client ID y Client secret y pulsar «Verificar y conectar». No enviarlos por chat. La aplicación comprueba tienda, moneda y consultas antes de guardar el secreto cifrado.
 4. Revisar la fecha de la nueva carga y el registro en Actividad. Volver a abrir el panel pasados unos 16 minutos para verificar la próxima ejecución. El botón Sincronizar solicita una carga inmediata.
 
-### Cómo activar OpenAI
+### Cómo renovar la clave de OpenAI
 
-En Ajustes → OpenAI introducir una clave de proyecto con acceso al modelo configurado y a Responses. Se comprueba el modelo al guardar. Las preguntas y un resumen agregado con títulos, stock y costes de productos se envían a la API al consultar el asistente. Evitar datos personales en las preguntas. El historial de conversación solo se mantiene en la pestaña. Cada pregunta es independiente. Configurar presupuesto y alertas en el proveedor. [Guía de la API](https://developers.openai.com/api/docs/quickstart).
+En Ajustes → OpenAI desconectar la clave anterior e introducir una clave de proyecto con acceso al modelo configurado y a Responses. Se comprueba el modelo al guardar. Las preguntas y un resumen agregado con títulos, stock y costes de productos se envían a la API al consultar el asistente. Evitar datos personales en las preguntas. El historial de conversación solo se mantiene en la pestaña. Cada pregunta es independiente. Configurar presupuesto y alertas en el proveedor. [Guía de la API](https://developers.openai.com/api/docs/quickstart).
 
 ## Fase 2 · Atención al cliente
 
