@@ -1,0 +1,25 @@
+services:
+  app:
+    ports: !reset []
+    mem_limit: 256m
+    environment:
+      APP_ORIGIN: https://admin.kazairo.com
+      DATABASE_URL: postgres://kairo:${DB_PASSWORD}@kairo-os-db-1:5432/kairo
+      NODE_OPTIONS: --max-old-space-size=144
+    networks:
+      default:
+      proxy:
+        aliases: [kairo-kazairo]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    logging:
+      options: {max-size: "5m", max-file: "2"}
+  db:
+    mem_limit: 160m
+    command: postgres -c shared_buffers=32MB -c max_connections=20
+    logging:
+      options: {max-size: "5m", max-file: "2"}
+networks:
+  proxy:
+    external: true
+    name: jaume-leveling_default

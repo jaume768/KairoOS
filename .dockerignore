@@ -1,0 +1,7 @@
+*
+!.next
+.next/*
+!.next/standalone
+!.next/static
+!public
+.next/standalone/.env*
