@@ -2,7 +2,7 @@
 
 Actualizado el 18 de diciembre de 2026.
 
-**Fase 1 desplegada con Shopify y OpenAI conectados en producción.** El 18/12/2026 a las 09:41 de Madrid se verificaron la conexión inicial y una segunda sincronización manual con las credenciales cifradas. La API devolvió 15 productos activos, 165 variantes, 13.000 unidades y ningún pedido en la ventana consultada. El asistente confirmó el stock actualizado. La fase 2 todavía no ha empezado.
+**Fase 1 desplegada con Shopify y OpenAI conectados en producción.** El 18/12/2026 a las 09:41 de Madrid se verificaron la conexión inicial y una segunda sincronización manual con las credenciales cifradas. La API devolvió 15 productos activos, 165 variantes, 13.000 unidades y ningún pedido en la ventana consultada. El asistente confirmó el stock actualizado. Fase 2 en curso. Microsoft 365 conectado y bandeja desplegada.
 
 - Panel privado en [admin.kazairo.com](https://admin.kazairo.com).
 - Código en `/home/corsoft/proyectos/kairo-os`. Despliegue en `/srv/kairo-os` del mismo servidor que JaumeLeveling y Sinia Digital.
@@ -23,7 +23,8 @@ Actualizado el 18 de diciembre de 2026.
 - [ ] Cambiar la contraseña inicial y activar y probar 2FA con el dispositivo del administrador.
 - [ ] Introducir costes reales. Comprobar el primer pedido cobrado con gastos, tasas y descuentos reales.
 - [x] Conectar la aplicación propia de Shopify con acceso de lectura y verificar la sincronización manual desde el servidor.
-- [ ] Comprobar el primer ciclo programado de 15 minutos en Actividad. Rotar el secreto compartido en la captura y renovarlo en Ajustes.
+- [x] Verificados dos ciclos de Shopify con 15 minutos de diferencia.
+- [ ] Rotar el secreto compartido en la captura y renovarlo en Ajustes.
 - [x] OpenAI conectado en producción con GPT-6.3 Astra (`gpt-6.3-astra`) y razonamiento bajo. Verificados el acceso, la lectura de la clave cifrada y dos respuestas con datos ficticios. El modo local sigue disponible al desconectar la clave.
 - [ ] Rotar la clave inicial desde el panel y revisar el presupuesto de uso del proyecto.
 - [ ] Definir copia cifrada fuera del servidor y realizar una prueba de recuperación completa.
@@ -41,10 +42,13 @@ En Ajustes → OpenAI desconectar la clave anterior e introducir una clave de pr
 
 ## Fase 2 · Atención al cliente
 
-- [ ] Identificar el producto de correo contratado en GoDaddy y la dirección que se utilizará. Comprobar si se trata de Microsoft 365 u otro servicio antes de elegir API y método de acceso.
-- [ ] Conectar bandeja de entrada con permisos mínimos, clasificación y relación entre correos y pedidos sin revelar información a terceros.
-- [ ] Integrar seguimiento y base de conocimiento. Validar las políticas de la tienda antes de utilizarlas en respuestas.
-- [ ] Empezar con borradores para revisión. Definir después las consultas que se pueden contestar automáticamente y las que requieren aprobación.
+- [x] El 18/12/2026 se comprobó que el MX de kazairo.com apunta a kazairo-com.mail.protection.outlook.com (Microsoft 365). Falta confirmar el buzón y su tipo en GoDaddy.
+- [x] Microsoft Graph delegado autorizado para el buzón de la cuenta que ha iniciado sesión. SMTP sin cambios.
+- [x] 18/12/2026. Aplicación Kairo OS Mail registrada. Desplegado OAuth delegado con PKCE y credencial cifrada. Retorno web en `https://admin.kazairo.com/api/microsoft/callback`. Seis pruebas pasaron. Producción verificada con inicio de sesión, estado de credencial, inicio de autorización, cierre de sesión, rechazo anónimo y retorno sin código.
+- [x] 18/12/2026. [Bandeja](https://admin.kazairo.com/#bandeja) desplegada y lectura real verificada con 0 mensajes. Últimos 15 correos al abrir o actualizar. Clasificación local por asunto, refinada al abrir. Coincidencia por referencia única entre pedidos sincronizados, sin verificar la identidad del remitente.
+- [x] Borradores internos cifrados. Generación manual con OpenAI únicamente sobre el fragmento revisado. El filtro básico no elimina todos los datos personales. Sin envíos. Ocho pruebas superadas y verificación en navegador a 390 y 1400 px con mensaje simulado, generación real, guardado y eliminación.
+- [ ] Verificar lectura del cuerpo con un correo real, renovación tras caducidad y coincidencia con pedido real. Confirmar rotación del secreto expuesto desde [Ajustes](https://admin.kazairo.com/#correo) y retirada en Entra. Los borradores guardados se conservan al desconectar el buzón.
+- [ ] Integrar seguimiento y políticas validadas. Definir aprobación y reglas antes de habilitar envíos.
 
 ## Fase 3 · Redes sociales
 

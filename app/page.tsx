@@ -1,4 +1,6 @@
 "use client";
+import { Mailbox } from "./mailbox";
+import { Mail } from "lucide-react";
 import { simulate } from "../lib/model";
 import { useState, useEffect, FormEvent } from "react";
 import {
@@ -33,6 +35,8 @@ import {
   type Snapshot,
 } from "../lib/model";
 type State = {
+  mailReady: boolean;
+  mailbox: string;
   snapshot: Snapshot;
   costs: Costs;
   ai: boolean;
@@ -51,6 +55,7 @@ const tabs = [
   "Asistente",
   "Actividad",
   "Ajustes",
+  "Correo",
 ];
 const icons = [
   LayoutDashboard,
@@ -60,6 +65,7 @@ const icons = [
   Sparkles,
   History,
   Settings2,
+  Mail,
 ];
 const num = (n: number) => n.toLocaleString("es-ES", { useGrouping: "always" });
 const stamp = (x: string) =>
@@ -92,6 +98,9 @@ export default function Home() {
     [open, menu] = useState(false),
     [chat, add] = useState<string[]>([]),
     [prompt, type] = useState("");
+  const [emails, showEmails] = useState<
+    { subject: string; from: string; date: string; unread: boolean }[] | null
+  >(null);
   async function api(action: string, body: any = {}) {
     const r = await fetch("/api/" + action, {
       method: "POST",
@@ -99,6 +108,7 @@ export default function Home() {
       body: JSON.stringify(body),
     });
     if (r.status === 401 && action !== "login") {
+      showEmails(null);
       set(null);
       edit(undefined);
       add([]);
@@ -113,17 +123,35 @@ export default function Home() {
     const s = await api("state");
     if (s) {
       set(s);
+      if (location.hash === "#correo" || location.search.includes("mail="))
+        setTimeout(
+          () => document.getElementById("correo")?.scrollIntoView(),
+          100,
+        );
       edit(s.costs);
       setDate(day(new Date(s.snapshot?.time || Date.now())));
     }
   }
   useEffect(() => {
+    const result = new URLSearchParams(location.search).get("mail");
+    if (result) {
+      history.replaceState(null, "", "/#correo");
+      go(6);
+      if (result === "ok") note("Buzón conectado y lectura verificada");
+      else
+        err(
+          "No se pudo conectar. Verifica los permisos delegados, el secreto y la cuenta de Microsoft. Vuelve a intentarlo.",
+        );
+    } else if (location.hash === "#bandeja") go(7);
+    else if (location.hash === "#correo") go(6);
     reload().catch(() => {
+      showEmails(null);
       set(null);
       err("No se pudo acceder al servidor");
     });
   }, []);
   function change(i: number) {
+    showEmails(null);
     go(i);
     err("");
     note("");
@@ -138,6 +166,16 @@ export default function Home() {
     note("");
     try {
       const r = await api(action, body);
+      if (action === "mailStart") {
+        form?.reset();
+        location.assign(r.url);
+        return;
+      }
+      if (action === "inbox") {
+        showEmails(r.items);
+        return;
+      }
+      if (action === "mailOff") showEmails(null);
       if (action === "login" && r.code) {
         requireCode(true);
         return;
@@ -373,7 +411,8 @@ export default function Home() {
           </span>
         </div>
         <nav>
-          {tabs.map((t, i) => {
+          {[0, 1, 2, 3, 7, 4, 5, 6].map((i) => {
+            const t = tabs[i];
             const Icon = icons[i];
             return (
               <div key={t}>
@@ -427,41 +466,57 @@ export default function Home() {
             <div>
               <h1>{page === 0 ? "Resumen de tienda" : tabs[page]}</h1>
               <p>
-                {data
-                  ? "Datos del " + stamp(data.time) + " · Madrid"
-                  : "Conecta Shopify para empezar"}
+                {page === 7
+                  ? state.mailbox || "Microsoft 365"
+                  : data
+                    ? "Datos del " + stamp(data.time) + " · Madrid"
+                    : "Conecta Shopify para empezar"}
               </p>
             </div>
-            <div className="actions">
-              {[0, 2, 3, 4].includes(page) && (
-                <select
-                  aria-label="Periodo"
-                  value={days}
-                  onChange={(e) => period(+e.target.value)}
+            {page !== 7 && (
+              <div className="actions">
+                {[0, 2, 3, 4].includes(page) && (
+                  <select
+                    aria-label="Periodo"
+                    value={days}
+                    onChange={(e) => period(+e.target.value)}
+                  >
+                    {[7, 14, 30].map((d) => (
+                      <option key={d} value={d}>
+                        Últimos {d} días
+                      </option>
+                    ))}
+                  </select>
+                )}
+                <button
+                  className="primary"
+                  disabled={busy}
+                  onClick={() => (state.connected ? run("sync") : change(6))}
                 >
-                  {[7, 14, 30].map((d) => (
-                    <option key={d} value={d}>
-                      Últimos {d} días
-                    </option>
-                  ))}
-                </select>
-              )}
-              <button
-                className="primary"
-                disabled={busy}
-                onClick={() => (state.connected ? run("sync") : change(6))}
-              >
-                {state.connected ? <RefreshCw /> : <Store />}
-                {busy
-                  ? "Procesando…"
-                  : state.connected
-                    ? "Sincronizar"
-                    : "Conectar Shopify"}
-              </button>
-            </div>
+                  {state.connected ? <RefreshCw /> : <Store />}
+                  {busy
+                    ? "Procesando…"
+                    : state.connected
+                      ? "Sincronizar"
+                      : "Conectar Shopify"}
+                </button>
+              </div>
+            )}
           </div>
           {feedback}
-          {!data && page !== 6 ? (
+          {page === 7 ? (
+            state.mailbox ? (
+              <Mailbox
+                api={api}
+                orders={state.connected ? data?.orders || [] : []}
+                ai={state.ai}
+              />
+            ) : (
+              <button onClick={() => change(6)}>
+                Conectar Microsoft en Ajustes
+              </button>
+            )
+          ) : !data && page !== 6 ? (
             <section className="panel">
               Aún no hay una importación disponible. Abre Ajustes para conectar
               tu tienda.
@@ -802,13 +857,78 @@ export default function Home() {
                         )}
                       </form>
                     ))}
-                    <section className="panel">
-                      <h2>Correo · GoDaddy</h2>
+                    <form
+                      id="correo"
+                      className="panel"
+                      onSubmit={submit("mailStart")}
+                    >
+                      <h2>Correo · Microsoft 365</h2>
                       <p>
-                        Fase 2 pendiente. Todavía no se leen ni se envían
-                        correos.
+                        {state.mailbox || "GoDaddy · Pendiente de autorización"}
                       </p>
-                    </section>
+                      <p>
+                        Solo lectura. Solo se comparte con OpenAI el texto que
+                        confirmes al generar un borrador. Los mensajes no se
+                        marcan como leídos.
+                      </p>
+                      {state.mailbox && (
+                        <>
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => run("inbox")}
+                          >
+                            Ver últimos 15 correos
+                          </button>
+                          {emails && (
+                            <div style={{ overflowWrap: "anywhere" }}>
+                              {emails.length === 0
+                                ? "Bandeja vacía"
+                                : emails.map((m, i) => (
+                                    <p key={i}>
+                                      <strong>
+                                        {m.unread ? "● " : ""}
+                                        {m.subject}
+                                      </strong>
+                                      <br />
+                                      {m.from} · {stamp(m.date)}
+                                    </p>
+                                  ))}
+                            </div>
+                          )}
+                        </>
+                      )}
+                      <details open={!state.mailReady}>
+                        <summary>
+                          {state.mailReady
+                            ? "Cambiar secreto"
+                            : "Credencial de la aplicación"}
+                        </summary>
+                        <label>
+                          Valor del secreto de cliente
+                          <input
+                            name="secret"
+                            type="password"
+                            autoComplete="new-password"
+                            required={!state.mailReady}
+                          />
+                        </label>
+                      </details>
+                      <button disabled={busy} className="primary">
+                        {state.mailbox
+                          ? "Volver a conectar"
+                          : "Conectar con Microsoft"}
+                      </button>
+                      {state.mailbox && (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => run("mailOff")}
+                        >
+                          Desconectar y borrar credenciales
+                        </button>
+                      )}
+                    </form>
                   </div>
                   <div>
                     <form className="panel" onSubmit={submit("password")}>

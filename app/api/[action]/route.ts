@@ -1,3 +1,6 @@
+import { readMail, saveDraft } from "../../../lib/mail";
+import { draftMail } from "../../../lib/assistant";
+import { begin, inbox } from "../../../lib/mail";
 import { NextRequest, NextResponse } from "next/server";
 import { randomBytes, timingSafeEqual, scryptSync } from "node:crypto";
 import { TOTP, Secret } from "otpauth";
@@ -89,6 +92,10 @@ export async function POST(
     const snapshot = await get<Snapshot | null>("snapshot", null);
     if (action === "state")
       return reply({
+        mailReady: !!(await get("mailSecret", "")),
+        mailbox: (await get("mail", ""))
+          ? JSON.parse(open(await get("mail", ""))).email
+          : "",
         snapshot,
         costs: await get("costs", blank),
         connected: !!(await get("shop", "")),
@@ -99,6 +106,50 @@ export async function POST(
         events: await db`select at,label from events order by id desc limit 60`,
         model,
       });
+    if (action === "mailStart") {
+      if (body.secret) await put("mailSecret", seal(cred.parse(body.secret)));
+      if (!(await get("mailSecret", "")))
+        return fail("Falta el valor del secreto");
+      const flow = await begin(id);
+      const response = reply({ url: flow.url });
+      response.cookies.set("mailFlow", flow.cookie, {
+        ...options,
+        sameSite: "lax",
+        maxAge: 600,
+      });
+      return response;
+    }
+    if (action === "readMail" || action === "saveDraft") {
+      const msg = z
+        .string()
+        .regex(/^[A-Za-z0-9_+=-]{10,1024}$/)
+        .parse(body.id);
+      if (action === "readMail") return reply(await readMail(msg));
+      await saveDraft(msg, z.string().max(8000).parse(body.text));
+      return reply({ ok: true });
+    }
+    if (action === "draftMail") {
+      const draft = await draftMail(
+        z.string().trim().min(1).max(4000).parse(body.text),
+      );
+      return draft
+        ? reply({ draft })
+        : fail("No se pudo generar el borrador. Comprueba OpenAI.");
+    }
+    if (action === "inbox") {
+      try {
+        return reply({ items: await inbox() });
+      } catch {
+        return fail(
+          "No se pudo leer el buzón. Reintenta o vuelve a conectar Microsoft.",
+        );
+      }
+    }
+    if (action === "mailOff") {
+      await db`delete from kv where k in ('mail','mailPending','mailSecret')`;
+      await log("Microsoft 365 desconectado");
+      return reply({});
+    }
     if (action === "password") {
       if (!(await passwordOK(cred.parse(body.old))))
         return fail("Contraseña actual incorrecta");
