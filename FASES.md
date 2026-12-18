@@ -2,7 +2,7 @@
 
 Actualizado el 18 de diciembre de 2026.
 
-**Fase 1 desplegada. OpenAI activo en producción. Pendiente la conexión permanente a Shopify.** El siguiente paso es conectar Shopify desde Ajustes y comprobar que el estado cambie de «Carga manual» a «Shopify conectado». La fase 2 todavía no ha empezado.
+**Fase 1 desplegada con Shopify y OpenAI conectados en producción.** El 18/12/2026 a las 09:41 de Madrid se verificaron la conexión inicial y una segunda sincronización manual con las credenciales cifradas. La API devolvió 15 productos activos, 165 variantes, 13.000 unidades y ningún pedido en la ventana consultada. El asistente confirmó el stock actualizado. La fase 2 todavía no ha empezado.
 
 - Panel privado en [admin.kazairo.com](https://admin.kazairo.com).
 - Código en `/home/corsoft/proyectos/kairo-os`. Despliegue en `/srv/kairo-os` del mismo servidor que JaumeLeveling y Sinia Digital.
@@ -22,7 +22,8 @@ Actualizado el 18 de diciembre de 2026.
 - [x] Pruebas en navegador de producción con vistas de escritorio y móvil, entrada, catálogo, asistente local, navegación y salida. Acceso anónimo rechazado con 401 y origen ajeno con 403. Guardado y restauración de costes probados en local. Pruebas automatizadas de margen, envío, cifrado y paginación simulada.
 - [ ] Cambiar la contraseña inicial y activar y probar 2FA con el dispositivo del administrador.
 - [ ] Introducir costes reales. Comprobar el primer pedido cobrado con gastos, tasas y descuentos reales.
-- [ ] Instalar la aplicación propia en Shopify, introducir las credenciales en Ajustes y verificar la primera sincronización automática. El token del chat no se comparte con el servidor.
+- [x] Conectar la aplicación propia de Shopify con acceso de lectura y verificar la sincronización manual desde el servidor.
+- [ ] Comprobar el primer ciclo programado de 15 minutos en Actividad. Rotar el secreto compartido en la captura y renovarlo en Ajustes.
 - [x] OpenAI conectado en producción con GPT-6.3 Astra (`gpt-6.3-astra`) y razonamiento bajo. Verificados el acceso, la lectura de la clave cifrada y dos respuestas con datos ficticios. El modo local sigue disponible al desconectar la clave.
 - [ ] Rotar la clave inicial desde el panel y revisar el presupuesto de uso del proyecto.
 - [ ] Definir copia cifrada fuera del servidor y realizar una prueba de recuperación completa.
