@@ -1,6 +1,8 @@
 # Kairo OS · Hoja de ruta de Kazairo
 
-Actualizado el 18 de diciembre de 2026.
+Actualizado el 19 de diciembre de 2026.
+
+**Fase 3 en preparación y primera entrega de fase 4 en producción.** Las fases 1 y 2 conservan tareas abiertas. Siguiente paso prioritario: rotar las credenciales expuestas, cambiar la contraseña inicial y activar 2FA. Después, verificar la vinculación directa de la página y el perfil profesional y completar la medición de compras.
 
 **Fase 1 desplegada con Shopify y OpenAI conectados en producción.** El 18/12/2026 a las 09:41 de Madrid se verificaron la conexión inicial y una segunda sincronización manual con las credenciales cifradas. La API devolvió 15 productos activos, 165 variantes, 13.000 unidades y ningún pedido en la ventana consultada. El asistente confirmó el stock actualizado. Fase 2 en curso. Microsoft 365 conectado y bandeja desplegada.
 
@@ -52,11 +54,18 @@ En Ajustes → OpenAI desconectar la clave anterior e introducir una clave de pr
 
 ## Fase 3 · Redes sociales
 
-- [ ] Meta, Instagram y Facebook. Permisos, biblioteca de contenidos autorizados, calendario, publicación y métricas. Evaluar TikTok después.
+- [x] 19/12/2026. Página Kazairo, Instagram @kazairo_store y cuenta Kazairo ads en el portfolio Kazairo. Lectura individual de página y perfil comprobada por API.
+- [ ] Confirmar la vinculación directa entre Facebook e Instagram. La consulta de la página no devolvió el perfil asociado. Verificar el acceso desde el móvil.
+- [ ] Integrar métricas sociales en KairoOS y preparar una biblioteca de contenido autorizado, calendario, borradores y publicación con aprobación. Evaluar TikTok después.
 
 ## Fase 4 · Meta Ads
 
-- [ ] Importar gasto y atribución. Comparar anuncios con márgenes y devoluciones. Empezar en modo lectura.
+- [x] 19/12/2026. Shopify publica 15 productos en el canal de Meta y Commerce Manager muestra 15. El píxel recibió desde navegador visitas, vistas de producto, carrito e inicio del pago.
+- [x] [Ajustes de Meta Ads](https://admin.kazairo.com/#meta) desplegados. Consulta manual de gasto, impresiones y clics de los últimos 7 días. Token cifrado, actualización y desconexión local. Lectura real de Kazairo ads en EUR verificada tras recuperar el token cifrado. Sin métricas en el periodo consultado.
+- [x] Compilación de producción, nueve pruebas automatizadas y comprobación HTTP de la protección de sesión. El test de Meta simula métricas y rechaza otra cuenta.
+- [ ] Restablecer el secreto de la aplicación y revocar el token compartido. Generar un sustituto limitado a ads_read y verificarlo en Ajustes. Comprobar los permisos de nuevo antes de habilitar otras funciones.
+- [ ] Confirmar dominio en Meta, revisar la acción del catálogo y comprobar Purchase, valor, moneda y deduplicación de navegador y servidor con la API de conversiones.
+- [ ] Importar gasto por campaña y atribución. Comparar anuncios con márgenes y devoluciones.
 - [ ] Añadir campañas y reglas con límites de gasto en el servidor, aprobaciones e historial de cambios.
 
 ## Fase 5 · Automatización

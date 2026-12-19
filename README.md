@@ -6,6 +6,12 @@ Panel privado de Kazairo. Ver [FASES.md](FASES.md) para el estado, la conexión 
 
 Next.js y TypeScript reúnen interfaz y API en un servicio. PostgreSQL almacena sesiones, ajustes, importaciones y actividad. El proceso de sincronización se inicia en `instrumentation.ts`. Esta primera versión no necesita Redis, NestJS ni un servicio de colas. La aplicación solo consulta Shopify y no modifica productos ni pedidos. Los secretos de proveedores se cifran con AES-256-GCM. La contraseña se verifica con scrypt.
 
+## Meta Ads
+
+En [Ajustes de Meta](https://admin.kazairo.com/#meta), introduce un token de usuario del sistema con acceso a Kazairo ads y permiso `ads_read`. La conexión comprueba el identificador de cuenta antes de guardar el token cifrado. Nunca incluyas tokens en capturas, archivos del repositorio o mensajes.
+
+Pulsa **Actualizar métricas** para consultar los últimos siete días. El panel conserva el último resumen y la hora de consulta. Si Meta no devuelve filas, el gasto queda sin determinar. La integración no modifica campañas. **Desconectar** borra la conexión local. Para revocar el token, utiliza también Meta Business.
+
 ## Desarrollo y despliegue
 
 Con Node 22 y Docker Compose v2.31 o posterior, ejecutar desde el proyecto:

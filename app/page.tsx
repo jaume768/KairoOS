@@ -35,6 +35,7 @@ import {
   type Snapshot,
 } from "../lib/model";
 type State = {
+  meta?: {name:string; checked:string; summary:string};
   mailReady: boolean;
   mailbox: string;
   snapshot: Snapshot;
@@ -123,6 +124,7 @@ export default function Home() {
     const s = await api("state");
     if (s) {
       set(s);
+      if (location.hash === "#meta") setTimeout(() => document.getElementById("meta")?.scrollIntoView(),100);
       if (location.hash === "#correo" || location.search.includes("mail="))
         setTimeout(
           () => document.getElementById("correo")?.scrollIntoView(),
@@ -143,7 +145,7 @@ export default function Home() {
           "No se pudo conectar. Verifica los permisos delegados, el secreto y la cuenta de Microsoft. Vuelve a intentarlo.",
         );
     } else if (location.hash === "#bandeja") go(7);
-    else if (location.hash === "#correo") go(6);
+    else if (["#correo","#meta"].includes(location.hash)) go(6);
     reload().catch(() => {
       showEmails(null);
       set(null);
@@ -857,6 +859,22 @@ export default function Home() {
                         )}
                       </form>
                     ))}
+                    <form id="meta" className="panel" onSubmit={submit("metaConnect")}>
+                      <h2>Meta Ads · Solo lectura</h2>
+                      <p>Kazairo ads · 2126968477954144</p>
+                      {state.meta && <>
+                        <p>{state.meta.name} · Última consulta {stamp(state.meta.checked)}</p>
+                        <p>{state.meta.summary}</p>
+                        <button type="button" disabled={busy} onClick={() => run("metaRefresh")}>Actualizar métricas</button>
+                        <button type="button" disabled={busy} onClick={() => run("metaOff")}>Desconectar</button>
+                      </>}
+                      <details open={!state.meta}>
+                        <summary>{state.meta ? "Sustituir token" : "Conectar cuenta publicitaria"}</summary>
+                        <p>Genera un token de usuario del sistema para KairoOS con ads_read. Se guardará cifrado tras verificar el acceso.</p>
+                        <label>Token de acceso<input name="token" autoComplete="off" type="password" required minLength={50} maxLength={4096}/></label>
+                        <button disabled={busy}>Verificar y conectar</button>
+                      </details>
+                    </form>
                     <form
                       id="correo"
                       className="panel"

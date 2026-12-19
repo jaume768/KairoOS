@@ -1,3 +1,4 @@
+import { readAds } from "../../../lib/meta";
 import { readMail, saveDraft } from "../../../lib/mail";
 import { draftMail } from "../../../lib/assistant";
 import { begin, inbox } from "../../../lib/mail";
@@ -89,9 +90,26 @@ export async function POST(
       res.cookies.set("kairo", "", { ...options, maxAge: 0 });
       return res;
     }
+    if (action === "metaOff") {
+      await db`delete from kv where k='metaAds'`;
+      return reply({});
+    }
+    if (action === "metaConnect" || action === "metaRefresh") {
+      const saved = await get<{secret:string} | null>("metaAds", null);
+      const token = action === "metaConnect"
+        ? z.string().trim().min(50).max(4096).regex(/^\S+$/).safeParse(body.token).data
+        : saved && open(saved.secret);
+      if (!token) return fail("Introduce un token de acceso de Meta con permiso ads_read.");
+      const report = await readAds(token).catch(() => null);
+      if (!report) return fail("No se pudo consultar Kazairo ads. Comprueba el token, ads_read y el acceso a la cuenta.");
+      if (action === "metaConnect") await put("metaAds", {secret:seal(token), report});
+      else await db`update kv set v=jsonb_set(v,'{report}',${db.json(report)}::jsonb) where k='metaAds' and v->>'secret'=${saved!.secret}`;
+      return reply({});
+    }
     const snapshot = await get<Snapshot | null>("snapshot", null);
     if (action === "state")
       return reply({
+        meta: (await get<{report:unknown}|null>("metaAds",null))?.report,
         mailReady: !!(await get("mailSecret", "")),
         mailbox: (await get("mail", ""))
           ? JSON.parse(open(await get("mail", ""))).email
