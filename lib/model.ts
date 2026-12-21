@@ -20,11 +20,24 @@ export type Order = {
   cancelledAt: string | null;
   displayFinancialStatus: string;
   displayFulfillmentStatus: string;
+  fulfillments?: {
+    status: string;
+    trackingInfo: {
+      company: string | null;
+      number: string | null;
+      url: string | null;
+    }[];
+  }[];
   currentTotalPriceSet: { shopMoney: { amount: string; currencyCode: string } };
   currentTotalTaxSet: { shopMoney: { amount: string } };
   lineItems: {
     pageInfo: { hasNextPage: boolean };
-    nodes: { currentQuantity: number; product: { id: string } | null }[];
+    nodes: {
+      currentQuantity: number;
+      title?: string;
+      variantTitle?: string | null;
+      product: { id: string } | null;
+    }[];
   };
 };
 export type Snapshot = {

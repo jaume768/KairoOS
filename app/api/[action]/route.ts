@@ -1,5 +1,12 @@
-import { readAds } from "../../../lib/meta";
-import { readMail, saveDraft } from "../../../lib/mail";
+import { post } from "../../../lib/editorial";
+import { readAds, campaigns, socialReport } from "../../../lib/meta";
+import {
+  readMail,
+  saveDraft,
+  mailState,
+  reviewReply,
+  approveReply,
+} from "../../../lib/mail";
 import { draftMail } from "../../../lib/assistant";
 import { begin, inbox } from "../../../lib/mail";
 import { NextRequest, NextResponse } from "next/server";
@@ -90,30 +97,100 @@ export async function POST(
       res.cookies.set("kairo", "", { ...options, maxAge: 0 });
       return res;
     }
+    if (action === "postIdea") {
+      const prompt = z.string().trim().min(1).max(3000).parse(body.prompt);
+      const text = await draftMail(prompt, true);
+      return text
+        ? reply({ text: text.slice(0, 2200) })
+        : fail("Revisa la conexión de OpenAI.");
+    }
+    if (action === "campaigns") {
+      const ads = await get<{ secret: string } | null>("metaAds", null);
+      if (!ads) return fail("Conecta Meta Ads en Ajustes.");
+      return reply(await campaigns(open(ads.secret)));
+    }
+    if (action === "socialOff") {
+      await db`delete from kv where k='social'`;
+      return reply({});
+    }
+    if (action === "socialConnect" || action === "socialRefresh") {
+      const saved = await get<{secret?:string; shared?:boolean} | null>("social", null);
+      const connecting = action === "socialConnect";
+      const shared = connecting ? body.useAds === true : saved?.shared === true;
+      const ads = shared ? await get<{secret:string} | null>("metaAds", null) : null;
+      const secret = shared ? ads?.secret : saved?.secret;
+      const token = connecting && !shared
+        ? z.string().trim().min(40).max(4096).parse(body.token)
+        : secret && open(secret);
+      if (!token) return fail("Revisa la conexión de Meta en Ajustes.");
+      const report = await socialReport(token).catch(() => null);
+      if (!report)
+        return fail("Revisa el token, los permisos y la página Kazairo.");
+      if (shared) {
+        const updated = await db`insert into kv(k,v)
+          select 'social',${db.json({shared:true,report})} from kv
+          where k='metaAds' and v->>'secret'=${secret!}
+          and (${connecting} or exists(select 1 from kv where k='social' and v->>'shared'='true'))
+          on conflict(k) do update set v=excluded.v returning k`;
+        if (!updated.length) return fail("La conexión cambió. Vuelve a intentarlo.");
+      } else if (connecting)
+        await put("social", { secret: seal(token), report });
+      else
+        await db`update kv set v=jsonb_set(v,'{report}',${db.json(report)}::jsonb) where k='social' and v->>'secret'=${secret!}`;
+      return reply({});
+    }
+    if (action === "editorial") {
+      const rows = await db`select v from kv where k like 'editorial:%'`;
+      return reply({ posts: rows.map((row) => post.parse(row.v)) });
+    }
+    if (action === "savePost") {
+      const item = post.parse(body);
+      await put("editorial:" + item.id, item);
+      return reply(item);
+    }
+    if (action === "deletePost") {
+      const key = "editorial:" + z.string().uuid().parse(body.id);
+      await db`delete from kv where k=${key}`;
+      return reply({});
+    }
     if (action === "metaOff") {
-      await db`delete from kv where k='metaAds'`;
+      await db`delete from kv where k='metaAds' or (k='social' and v->>'shared'='true')`;
       return reply({});
     }
     if (action === "metaConnect" || action === "metaRefresh") {
-      const saved = await get<{secret:string} | null>("metaAds", null);
-      const token = action === "metaConnect"
-        ? z.string().trim().min(50).max(4096).regex(/^\S+$/).safeParse(body.token).data
-        : saved && open(saved.secret);
-      if (!token) return fail("Introduce un token de acceso de Meta con permiso ads_read.");
+      const saved = await get<{ secret: string } | null>("metaAds", null);
+      const token =
+        action === "metaConnect"
+          ? z
+              .string()
+              .trim()
+              .min(50)
+              .max(4096)
+              .regex(/^\S+$/)
+              .safeParse(body.token).data
+          : saved && open(saved.secret);
+      if (!token)
+        return fail(
+          "Introduce un token de acceso de Meta con permiso ads_read.",
+        );
       const report = await readAds(token).catch(() => null);
-      if (!report) return fail("No se pudo consultar Kazairo ads. Comprueba el token, ads_read y el acceso a la cuenta.");
-      if (action === "metaConnect") await put("metaAds", {secret:seal(token), report});
-      else await db`update kv set v=jsonb_set(v,'{report}',${db.json(report)}::jsonb) where k='metaAds' and v->>'secret'=${saved!.secret}`;
+      if (!report)
+        return fail(
+          "No se pudo consultar Kazairo ads. Comprueba el token, ads_read y el acceso a la cuenta.",
+        );
+      if (action === "metaConnect")
+        await put("metaAds", { secret: seal(token), report });
+      else
+        await db`update kv set v=jsonb_set(v,'{report}',${db.json(report)}::jsonb) where k='metaAds' and v->>'secret'=${saved!.secret}`;
       return reply({});
     }
     const snapshot = await get<Snapshot | null>("snapshot", null);
     if (action === "state")
       return reply({
-        meta: (await get<{report:unknown}|null>("metaAds",null))?.report,
+        social: (await get<{ report: unknown } | null>("social", null))?.report,
+        meta: (await get<{ report: unknown } | null>("metaAds", null))?.report,
         mailReady: !!(await get("mailSecret", "")),
-        mailbox: (await get("mail", ""))
-          ? JSON.parse(open(await get("mail", ""))).email
-          : "",
+        ...(await mailState()),
         snapshot,
         costs: await get("costs", blank),
         connected: !!(await get("shop", "")),
@@ -128,7 +205,7 @@ export async function POST(
       if (body.secret) await put("mailSecret", seal(cred.parse(body.secret)));
       if (!(await get("mailSecret", "")))
         return fail("Falta el valor del secreto");
-      const flow = await begin(id);
+      const flow = await begin(id, body.send === "yes");
       const response = reply({ url: flow.url });
       response.cookies.set("mailFlow", flow.cookie, {
         ...options,
@@ -136,6 +213,35 @@ export async function POST(
         maxAge: 600,
       });
       return response;
+    }
+    if (action === "cancelReview") {
+      const ticket = z.string().length(43).parse(body.ticket);
+      await db`delete from kv where k=${"review:" + id} and v->>'ticket'=${sha(ticket)}`;
+      return reply({});
+    }
+    if (action === "reviewReply" || action === "approveReply") {
+      const messageId = z
+        .string()
+        .regex(/^[A-Za-z0-9_+=-]{10,1024}$/)
+        .parse(body.id);
+      if (action === "approveReply" && body.approved !== true)
+        return fail("Falta aprobación");
+      try {
+        return reply(
+          action === "reviewReply"
+            ? await reviewReply(id, messageId)
+            : await approveReply(
+                id,
+                messageId,
+                z.string().length(43).parse(body.ticket),
+              ),
+        );
+      } catch {
+        return fail(
+          "No se pudo confirmar la operación. Comprueba Enviados en Outlook, el permiso de envío y vuelve a revisar el borrador.",
+          409,
+        );
+      }
     }
     if (action === "readMail" || action === "saveDraft") {
       const msg = z

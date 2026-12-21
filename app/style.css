@@ -671,3 +671,16 @@ i.ok {
     overflow: auto;
   }
 }
+
+.market-tabs {display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.market-tabs button[aria-pressed=true]{background:var(--green);color:white}
+.market-images {display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.market-images button {flex-direction:column;text-align:left;justify-content:flex-start}
+.market-images img {width:100%;aspect-ratio:1;object-fit:contain}
+.mailbox input[type=checkbox]{display:inline-block;width:18px;height:18px;vertical-align:middle}
+.mailbox fieldset{max-width:100%}
+
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.calendar-grid button{padding:5px 0;flex-direction:column;gap:0}
+.calendar-grid button[aria-pressed=true]{background:var(--lime)}
+.calendar-grid button small{color:var(--green)}

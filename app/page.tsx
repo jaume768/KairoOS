@@ -1,6 +1,7 @@
 "use client";
 import { Mailbox } from "./mailbox";
-import { Mail } from "lucide-react";
+import { Marketing } from "./marketing";
+import { Mail, CalendarDays } from "lucide-react";
 import { simulate } from "../lib/model";
 import { useState, useEffect, FormEvent } from "react";
 import {
@@ -35,7 +36,9 @@ import {
   type Snapshot,
 } from "../lib/model";
 type State = {
+  social?:Awaited<ReturnType<typeof import("../lib/meta").socialReport>>;
   meta?: {name:string; checked:string; summary:string};
+  canSend:boolean;
   mailReady: boolean;
   mailbox: string;
   snapshot: Snapshot;
@@ -57,6 +60,7 @@ const tabs = [
   "Actividad",
   "Ajustes",
   "Correo",
+  "Marketing",
 ];
 const icons = [
   LayoutDashboard,
@@ -67,6 +71,7 @@ const icons = [
   History,
   Settings2,
   Mail,
+  CalendarDays,
 ];
 const num = (n: number) => n.toLocaleString("es-ES", { useGrouping: "always" });
 const stamp = (x: string) =>
@@ -145,6 +150,7 @@ export default function Home() {
           "No se pudo conectar. Verifica los permisos delegados, el secreto y la cuenta de Microsoft. Vuelve a intentarlo.",
         );
     } else if (location.hash === "#bandeja") go(7);
+    else if (location.hash === "#marketing") go(8);
     else if (["#correo","#meta"].includes(location.hash)) go(6);
     reload().catch(() => {
       showEmails(null);
@@ -413,7 +419,7 @@ export default function Home() {
           </span>
         </div>
         <nav>
-          {[0, 1, 2, 3, 7, 4, 5, 6].map((i) => {
+          {[0, 1, 2, 3, 7, 4, 8, 5, 6].map((i) => {
             const t = tabs[i];
             const Icon = icons[i];
             return (
@@ -468,14 +474,14 @@ export default function Home() {
             <div>
               <h1>{page === 0 ? "Resumen de tienda" : tabs[page]}</h1>
               <p>
-                {page === 7
+                {page === 8 ? "Calendario editorial · Solo borradores" : page === 7
                   ? state.mailbox || "Microsoft 365"
                   : data
                     ? "Datos del " + stamp(data.time) + " · Madrid"
                     : "Conecta Shopify para empezar"}
               </p>
             </div>
-            {page !== 7 && (
+            {page !== 7 && page !== 8 && (
               <div className="actions">
                 {[0, 2, 3, 4].includes(page) && (
                   <select
@@ -506,11 +512,13 @@ export default function Home() {
             )}
           </div>
           {feedback}
-          {page === 7 ? (
+          {page === 8 ? <Marketing api={api} products={state.connected?products:[]} meta={state.meta} social={state.social} ai={state.ai} reload={reload} settings={()=>change(6)} /> : page === 7 ? (
             state.mailbox ? (
               <Mailbox
                 api={api}
+                canSend={state.canSend} settings={()=>change(6)} connected={state.connected} sync={()=>run("sync")} syncing={busy}
                 orders={state.connected ? data?.orders || [] : []}
+                synced={data ? stamp(data.time) : undefined}
                 ai={state.ai}
               />
             ) : (
@@ -885,7 +893,7 @@ export default function Home() {
                         {state.mailbox || "GoDaddy · Pendiente de autorización"}
                       </p>
                       <p>
-                        Solo lectura. Solo se comparte con OpenAI el texto que
+                        {state.canSend?"Envío con aprobación humana.":"Solo lectura."} Solo se comparte con OpenAI el texto que
                         confirmes al generar un borrador. Los mensajes no se
                         marcan como leídos.
                       </p>
@@ -932,6 +940,12 @@ export default function Home() {
                           />
                         </label>
                       </details>
+                      <label>Permiso al conectar
+                        <select name="send" defaultValue={state.canSend?"yes":"no"}>
+                         <option value="no">Solo lectura</option>
+                         <option value="yes">Responder con aprobación (Mail.Send)</option>
+                        </select>
+                      </label>
                       <button disabled={busy} className="primary">
                         {state.mailbox
                           ? "Volver a conectar"

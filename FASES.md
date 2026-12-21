@@ -1,8 +1,25 @@
 # Kairo OS · Hoja de ruta de Kazairo
 
-Actualizado el 19 de diciembre de 2026.
+Actualizado el 20 de diciembre de 2026.
 
-**Fase 3 en preparación y primera entrega de fase 4 en producción.** Las fases 1 y 2 conservan tareas abiertas. Siguiente paso prioritario: rotar las credenciales expuestas, cambiar la contraseña inicial y activar 2FA. Después, verificar la vinculación directa de la página y el perfil profesional y completar la medición de compras.
+**20/12/2026 · Actualización de conexiones en producción**
+
+- Versión pjCPYnaUG41iaVia9RX2K. 21 pruebas correctas. Copia previa en /srv/kairo-os/releases/kairo-social20. Conexión y actualización de Facebook Kazairo e Instagram @kazairo_store verificadas en producción, con vista a 390 y 1400 px. La sesión temporal de prueba se eliminó.
+- Marketing comparte la credencial cifrada de Meta Ads. Desconectar Meta Ads elimina esa conexión compartida. Actualizar perfiles tras renovar el token con permisos de lectura de páginas, Instagram y business_management para consultar el portfolio. La página no devuelve el vínculo directo, Instagram se consulta desde el portfolio.
+- Mail.Send confirmado en el buzón. Falta prueba de envío controlado. Catálogo de Meta con 15 grupos y 165 variantes publicadas, sin diagnósticos devueltos. TXT de Facebook presente en kazairo.com. Estado final del dominio en Meta sin confirmar.
+
+**20/12/2026 · Fases 2 y 3 desplegadas en admin.kazairo.com**
+
+- Fase 2. Historial de Outlook de hasta 50 mensajes por conversación, textos de hasta 20.000 caracteres, plantillas y respuesta al remitente o a su dirección de respuesta. Los correos de entrada se limitan a los 15 más recientes. Se mantiene la lectura por defecto.
+- En Ajustes → Correo, elegir Responder con aprobación y volver a conectar Microsoft 365 para consentir Mail.Send delegado. Comprobar que la aplicación de Entra lo admite. Guardar el borrador, revisar el destinatario y el contenido, verificar la identidad del cliente, marcar la casilla y aprobar. Solo se permite una respuesta aceptada por mensaje entrante en KairoOS. Un resultado incierto bloquea el reintento. Consultar Enviados en Outlook. La aceptación de Microsoft no acredita entrega.
+- Shopify. Actualizar pedidos en Correo. Se puede seleccionar un pedido sincronizado de los últimos 32 días o detectar la referencia en el mensaje. La ficha incluye pago, total, artículos y variantes, hasta 10 envíos y 10 referencias por envío. Las políticas enlazan a las páginas de Kazairo. La consulta real aceptada no encontró pedidos desde el 18/11/2026.
+- Marketing (#marketing). Calendario mensual, borradores de Instagram y Facebook en PostgreSQL, imágenes principales del catálogo y generador manual con OpenAI. Sin publicación automática. En Resumen → Conectar perfiles se puede reutilizar la conexión de Meta Ads. Los permisos de lectura son pages_show_list, pages_read_engagement e instagram_basic. Campañas y rendimiento usan la conexión existente de Meta Ads. No se modifica gasto.
+- Compilación en Ubuntu WSL con Node 22.24 y 20 pruebas correctas. Versión ht2lA26hEhDYK_RXe2ub3. En /srv/kairo-os/releases/kairo-20261220 se conservan previous y before.dump. Imagen anterior kairo-os-app:before-kairo-20261220. Se restauró la copia en PostgreSQL 16 aislado. No se modificó el esquema.
+- Pruebas en producción a 390 y 1400 px con sesión temporal eliminada al acabar. Ocho pestañas, 15 imágenes, alta, lectura y eliminación de un borrador editorial. Shopify sincronizó 15 productos, 165 variantes y 0 pedidos recientes. Microsoft devolvió 5 mensajes y se abrió uno con su historial. OpenAI generó borradores de correo y marketing con datos ficticios. Meta Ads respondió sin filas de campaña en 7 días. API protegida con 401 y 403.
+- PostgreSQL 16 aislado con Microsoft simulado. Verificados modo lectura, cambio de borrador, caducidad, aprobación simultánea y bloqueo tras resultado incierto. Sin envíos reales.
+- Pendiente. Cambiar contraseña inicial, activar 2FA, rotar secretos y configurar copias externas. Probar con buzón controlado. Validar seguimiento y costes con pedido real. Revisar preguntas frecuentes y políticas. La biblioteca solo incluye imágenes. Quedan vídeos, alcance, interacciones, programación y gestión de mensajes y comentarios.
+
+**Estado anterior al despliegue del 20/12**
 
 **Fase 1 desplegada con Shopify y OpenAI conectados en producción.** El 18/12/2026 a las 09:41 de Madrid se verificaron la conexión inicial y una segunda sincronización manual con las credenciales cifradas. La API devolvió 15 productos activos, 165 variantes, 13.000 unidades y ningún pedido en la ventana consultada. El asistente confirmó el stock actualizado. Fase 2 en curso. Microsoft 365 conectado y bandeja desplegada.
 
@@ -49,14 +66,14 @@ En Ajustes → OpenAI desconectar la clave anterior e introducir una clave de pr
 - [x] 18/12/2026. Aplicación Kairo OS Mail registrada. Desplegado OAuth delegado con PKCE y credencial cifrada. Retorno web en `https://admin.kazairo.com/api/microsoft/callback`. Seis pruebas pasaron. Producción verificada con inicio de sesión, estado de credencial, inicio de autorización, cierre de sesión, rechazo anónimo y retorno sin código.
 - [x] 18/12/2026. [Bandeja](https://admin.kazairo.com/#bandeja) desplegada y lectura real verificada con 0 mensajes. Últimos 15 correos al abrir o actualizar. Clasificación local por asunto, refinada al abrir. Coincidencia por referencia única entre pedidos sincronizados, sin verificar la identidad del remitente.
 - [x] Borradores internos cifrados. Generación manual con OpenAI únicamente sobre el fragmento revisado. El filtro básico no elimina todos los datos personales. Sin envíos. Ocho pruebas superadas y verificación en navegador a 390 y 1400 px con mensaje simulado, generación real, guardado y eliminación.
-- [ ] Verificar lectura del cuerpo con un correo real, renovación tras caducidad y coincidencia con pedido real. Confirmar rotación del secreto expuesto desde [Ajustes](https://admin.kazairo.com/#correo) y retirada en Entra. Los borradores guardados se conservan al desconectar el buzón.
-- [ ] Integrar seguimiento y políticas validadas. Definir aprobación y reglas antes de habilitar envíos.
+- [ ] Lectura real verificada. Falta comprobar la coincidencia con un pedido real. Confirmar rotación del secreto expuesto desde [Ajustes](https://admin.kazairo.com/#correo) y retirada en Entra. Los borradores guardados se conservan al desconectar el buzón.
+- [ ] Validar seguimiento y políticas enlazadas. Probar envío con aprobación en un buzón controlado.
 
 ## Fase 3 · Redes sociales
 
 - [x] 19/12/2026. Página Kazairo, Instagram @kazairo_store y cuenta Kazairo ads en el portfolio Kazairo. Lectura individual de página y perfil comprobada por API.
 - [ ] Confirmar la vinculación directa entre Facebook e Instagram. La consulta de la página no devolvió el perfil asociado. Verificar el acceso desde el móvil.
-- [ ] Integrar métricas sociales en KairoOS y preparar una biblioteca de contenido autorizado, calendario, borradores y publicación con aprobación. Evaluar TikTok después.
+- [ ] Verificar seguidores y ampliar métricas. Calendario y borradores desplegados. Falta publicación con aprobación. Evaluar TikTok después.
 
 ## Fase 4 · Meta Ads
 

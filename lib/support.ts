@@ -26,11 +26,34 @@ export function candidate(text: string, orders: Order[]) {
     ),
   );
   if (ids.size !== 1) return;
-  return orders.find((o) => !o.test && ids.has(o.name.replace(/^#/, "")));
+  const matches = orders.filter(
+    (o) => !o.test && ids.has(o.name.replace(/^#/, "")),
+  );
+  return matches.length === 1 ? matches[0] : undefined;
 }
 export function mask(text: string) {
   return text.replace(
     /https?:\/\/\S+|\S+@\S+|\+?\d[\d ().-]{5,}\d|#\d+/gi,
     "[…]",
   );
+}
+
+export function secureLink(value: string | null) {
+  if (!value) return;
+  try {
+    const url = new URL(value);
+    if (url.protocol === "https:" && !url.username && !url.password)
+      return url.href;
+  } catch {
+    return;
+  }
+}
+
+export function tracking(order: Order) {
+  if (order.cancelledAt || order.test) return [];
+  return (order.fulfillments ?? [])
+    .filter((f) => f.status === "SUCCESS")
+    .flatMap((f) => f.trackingInfo)
+    .map((t) => ({ ...t, url: secureLink(t.url) }))
+    .filter((t) => t.number || t.url);
 }
