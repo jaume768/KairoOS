@@ -54,6 +54,14 @@ export type Costs = {
   fixed: number | null;
   ads: Record<string, number>;
 };
+// Tarifas de la tienda en Shopify para todas las zonas. Actualizar si cambian.
+export const shippingFee = 9.99;
+export const freeShippingFrom = 110;
+// El gasto anotado a mano para un día prevalece sobre el importado de Meta.
+export const withAds = (c: Costs, daily?: Record<string, number>): Costs => ({
+  ...c,
+  ads: { ...daily, ...c.ads },
+});
 export const blank: Costs = {
   unit: {},
   delivery: null,
@@ -150,8 +158,8 @@ export function summary(data: Snapshot, c: Costs, n: number) {
 }
 export function simulate(price: number, qty: number, id: string, c: Costs) {
   const subtotal = (Math.round(price * 100) * qty) / 100;
-  const shipping = subtotal >= 100 ? 0 : 6;
-  const total = subtotal + shipping;
+  const shipping = subtotal >= freeShippingFrom ? 0 : shippingFee;
+  const total = Math.round((subtotal + shipping) * 100) / 100;
   const margin = [c.unit[id], c.delivery, c.fixed, c.percent].some(
     (x) => x == null,
   )

@@ -2,7 +2,7 @@
 import { Mailbox } from "./mailbox";
 import { Marketing } from "./marketing";
 import { Mail, CalendarDays } from "lucide-react";
-import { simulate } from "../lib/model";
+import { simulate, withAds } from "../lib/model";
 import { useState, useEffect, FormEvent } from "react";
 import {
   LayoutDashboard,
@@ -37,7 +37,8 @@ import {
 } from "../lib/model";
 type State = {
   social?:Awaited<ReturnType<typeof import("../lib/meta").socialReport>>;
-  meta?: {name:string; checked:string; summary:string};
+  meta?: {name:string; checked:string; summary:string; daily?:Record<string,number>};
+  metaError: boolean;
   canSend:boolean;
   mailReady: boolean;
   mailbox: string;
@@ -265,7 +266,7 @@ export default function Home() {
   const s = summary(
     data ||
       ({ time: new Date().toISOString(), orders: [] } as unknown as Snapshot),
-    state.costs,
+    withAds(state.costs, state.meta?.daily),
     days,
   );
   const selected = products.find((p) => p.id === selection) || products[0];
@@ -704,7 +705,7 @@ export default function Home() {
                             onChange={(e) => setDate(e.target.value)}
                           />
                         </label>
-                        {input("Publicidad del día", c.ads[date], (v) => {
+                        {input("Publicidad del día (manual)", c.ads[date], (v) => {
                           const ads = { ...c.ads };
                           if (v == null) delete ads[date];
                           else ads[date] = v;
@@ -752,7 +753,7 @@ export default function Home() {
                           Ventas: s.revenue,
                           Impuestos: s.tax,
                           Mercancía: s.missing ? null : s.goods,
-                          "Publicidad registrada": s.ads,
+                          Publicidad: s.ads,
                           "Resultado estimado": s.profit,
                         }).map(([k, v]) => (
                           <p className="row" key={k}>
@@ -762,8 +763,9 @@ export default function Home() {
                         ))}
                         <small>
                           Descuenta también transporte y comisiones. Los costes
-                          actuales se aplican a todo el periodo. Los días sin
-                          publicidad registrada cuentan como cero.
+                          actuales se aplican a todo el periodo. El gasto
+                          de Meta se importa solo. Un importe anotado a mano
+                          sustituye al de Meta ese día.
                         </small>
                       </section>
                     </div>
@@ -873,6 +875,7 @@ export default function Home() {
                       {state.meta && <>
                         <p>{state.meta.name} · Última consulta {stamp(state.meta.checked)}</p>
                         <p>{state.meta.summary}</p>
+                        {state.metaError && <p className="error">No se pudo actualizar Meta. Se muestran los últimos datos.</p>}
                         <button type="button" disabled={busy} onClick={() => run("metaRefresh")}>Actualizar métricas</button>
                         <button type="button" disabled={busy} onClick={() => run("metaOff")}>Desconectar</button>
                       </>}

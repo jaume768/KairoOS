@@ -1,6 +1,15 @@
 # Kairo OS · Hoja de ruta de Kazairo
 
-Actualizado el 20 de diciembre de 2026.
+Actualizado el 22 de diciembre de 2026.
+
+**22/12/2026 · Meta automático, campañas y costes**
+
+- Meta Ads y perfiles se consultan solos cada 15 minutos. Ante un error se conserva el último informe y se avisa en Ajustes. El gasto diario de los últimos 32 días entra en el resultado. Un importe anotado a mano sustituye al de Meta ese día.
+- Marketing → Campañas publicitarias muestra estado, presupuesto diario, estado de los anuncios, gasto, clics en el enlace, compras y coste por compra. Los periodos incluyen hoy. Solo lectura.
+- Simulador con las tarifas de la tienda, 9,99 € y gratis desde 110 €. Son constantes en lib/model.ts. Actualizarlas si cambian en Shopify.
+- Costes de las camisetas a 13 € por unidad con el envío incluido, por lo que el transporte por pedido queda en 0. Comisión de 3,5 % y 0,30 € como estimación pendiente de confirmar. Falta el coste de Air Max Plus x One Piece.
+- La aplicación de Meta sigue en modo de desarrollo. Meta rechaza crear anuncios desde ella (1885183). Los dos anuncios se crearon en el Administrador de anuncios.
+- Pendiente. Pedido real de prueba, evento Purchase en el píxel y sustituir el token de Meta, que tiene permisos de escritura, por uno limitado a lectura.
 
 **20/12/2026 · Actualización de conexiones en producción**
 

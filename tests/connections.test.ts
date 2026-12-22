@@ -117,13 +117,45 @@ test("Meta comprueba el perfil vinculado y no devuelve secretos", async (t) => {
 });
 test("Campañas solo consulta la cuenta configurada", async (t) => {
   t.mock.method(globalThis, "fetch", async (url: URL) => {
-    assert.equal(url.pathname, "/v25.0/act_2126968477954144/insights");
-    assert.equal(url.searchParams.get("level"), "campaign");
+    assert.equal(url.pathname, "/v25.0/act_2126968477954144/campaigns");
     return Response.json({
-      data: [{ campaign_name: "Primera", spend: "4", account_currency: "EUR" }],
+      data: [
+        {
+          id: "1",
+          name: "Primera",
+          effective_status: "ACTIVE",
+          adsets: {
+            data: [
+              { daily_budget: "500", effective_status: "ACTIVE" },
+              { daily_budget: "900", effective_status: "PAUSED" },
+            ],
+          },
+          ads: { data: [{ effective_status: "PENDING_REVIEW" }] },
+          insights: {
+            data: [
+              {
+                spend: "20",
+                impressions: "900",
+                inline_link_clicks: "12",
+                actions: [
+                  { action_type: "purchase", value: "2" },
+                  { action_type: "omni_purchase", value: "2" },
+                ],
+              },
+            ],
+          },
+        },
+        { id: "2", name: "Sin actividad", effective_status: "PAUSED" },
+      ],
     });
   });
-  assert.equal((await campaigns("test")).items[0].spend, "4 EUR");
+  const { items } = await campaigns("test");
+  assert.deepEqual(items[0].ads, ["PENDING_REVIEW"]);
+  assert.equal(items[0].budget, 5);
+  assert.equal(items[0].purchases, 2);
+  assert.equal(items[0].cost, 10);
+  assert.equal(items[1].spend, 0);
+  assert.equal(items[1].cost, null);
 });
 test("La biblioteca admite referencias Shopify y rechaza enlaces arbitrarios", () => {
   const draft = {

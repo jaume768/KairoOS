@@ -10,7 +10,7 @@ Next.js y TypeScript reúnen interfaz y API en un servicio. PostgreSQL almacena 
 
 En [Ajustes de Meta](https://admin.kazairo.com/#meta), introduce un token de usuario del sistema con acceso a Kazairo ads y permiso `ads_read`. La conexión comprueba el identificador de cuenta antes de guardar el token cifrado. Nunca incluyas tokens en capturas, archivos del repositorio o mensajes.
 
-Pulsa **Actualizar métricas** para consultar los últimos siete días. El panel conserva el último resumen y la hora de consulta. Si Meta no devuelve filas, el gasto queda sin determinar. La integración no modifica campañas. **Desconectar** borra la conexión local. Para revocar el token, utiliza también Meta Business.
+Las métricas se consultan solas cada 15 minutos y el gasto diario se descuenta del resultado. **Actualizar métricas** fuerza la consulta. El panel conserva el último resumen y la hora de consulta. Si Meta no devuelve filas, el gasto queda sin determinar. La integración no modifica campañas. **Desconectar** borra la conexión local. Para revocar el token, utiliza también Meta Business.
 
 ## Desarrollo y despliegue
 

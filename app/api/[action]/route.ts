@@ -16,7 +16,7 @@ import QR from "qrcode";
 import { z } from "zod";
 import { db, get, put, seal, open, sha, log } from "../../../lib/db";
 import { sync } from "../../../lib/shop";
-import { blank, type Snapshot } from "../../../lib/model";
+import { blank, withAds, type Snapshot } from "../../../lib/model";
 import { ask, model } from "../../../lib/assistant";
 const reply = (body: unknown, status = 200) =>
   NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
@@ -154,7 +154,7 @@ export async function POST(
       return reply({});
     }
     if (action === "metaOff") {
-      await db`delete from kv where k='metaAds' or (k='social' and v->>'shared'='true')`;
+      await db`delete from kv where k in ('metaAds','metaError','metaAttempt') or (k='social' and v->>'shared'='true')`;
       return reply({});
     }
     if (action === "metaConnect" || action === "metaRefresh") {
@@ -182,6 +182,7 @@ export async function POST(
         await put("metaAds", { secret: seal(token), report });
       else
         await db`update kv set v=jsonb_set(v,'{report}',${db.json(report)}::jsonb) where k='metaAds' and v->>'secret'=${saved!.secret}`;
+      await db`delete from kv where k='metaError'`;
       return reply({});
     }
     const snapshot = await get<Snapshot | null>("snapshot", null);
@@ -189,6 +190,7 @@ export async function POST(
       return reply({
         social: (await get<{ report: unknown } | null>("social", null))?.report,
         meta: (await get<{ report: unknown } | null>("metaAds", null))?.report,
+        metaError: await get("metaError", false),
         mailReady: !!(await get("mailSecret", "")),
         ...(await mailState()),
         snapshot,
@@ -336,7 +338,10 @@ export async function POST(
       const answer = await ask(
         z.string().trim().min(1).max(1500).parse(body.question),
         snapshot,
-        await get("costs", blank),
+        withAds(
+          await get("costs", blank),
+          (await get<{ report?: { daily?: Record<string, number> } } | null>("metaAds", null))?.report?.daily,
+        ),
         z.union([z.literal(7), z.literal(14), z.literal(30)]).parse(body.days),
       );
       if (!answer)

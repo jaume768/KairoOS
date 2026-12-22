@@ -36,10 +36,10 @@ const data = {
   ],
 } as Snapshot;
 test("Envío en el umbral y dos o tres camisetas", () => {
-  assert.equal(simulate(99.99, 1, "p", c).shipping, 6);
-  assert.equal(simulate(100, 1, "p", c).shipping, 0);
-  assert.equal(simulate(34.99, 2, "p", c).total, 75.98);
-  assert.equal(simulate(34.99, 3, "p", c).total, 104.97);
+  assert.equal(simulate(109.99, 1, "p", c).shipping, 9.99);
+  assert.equal(simulate(110, 1, "p", c).shipping, 0);
+  assert.equal(simulate(34.99, 2, "p", c).total, 79.97);
+  assert.equal(simulate(34.99, 3, "p", c).total, 114.96);
 });
 test("Margen sin duplicar impuestos y excluyendo pruebas, cancelaciones y pendientes", () => {
   const s = summary(data, c, 7);

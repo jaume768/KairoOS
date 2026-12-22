@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { day } from "../lib/model";
+import { day, euros } from "../lib/model";
 import { agenda, type Post } from "../lib/editorial";
 const empty: Post = {
   id: "",
@@ -9,6 +9,17 @@ const empty: Post = {
   date: "",
   text: "",
 };
+const states: Record<string, string> = {
+  ACTIVE: "Activa",
+  PAUSED: "En pausa",
+  CAMPAIGN_PAUSED: "Campaña en pausa",
+  ADSET_PAUSED: "Conjunto en pausa",
+  IN_PROCESS: "Procesando",
+  PENDING_REVIEW: "En revisión",
+  DISAPPROVED: "Rechazado",
+  WITH_ISSUES: "Con problemas",
+};
+const status = (s: string) => states[s] ?? s;
 export function Marketing({
   api,
   products,
@@ -93,6 +104,8 @@ export function Marketing({
               setFilter("");
               setMonth(t === "Calendario" ? day(new Date()).slice(0, 7) : "");
               setError("");
+              if (meta && (t === "Campañas publicitarias" || t === "Rendimiento"))
+                void run(async () => setReport(await api("campaigns")));
               if (
                 (t === "Instagram" || t === "Facebook") &&
                 !draft.id &&
@@ -270,13 +283,21 @@ export function Marketing({
                 Consultar campañas
               </button>
               {report && !report.items.length && (
-                <p>Sin actividad de campañas en el periodo.</p>
+                <p>No hay campañas en la cuenta.</p>
               )}
               {report?.items.map((c) => (
                 <article key={c.id}>
                   <h3>{c.name}</h3>
                   <p>
-                    {c.spend} · {c.impressions} impresiones · {c.clicks} clics
+                    {status(c.status)} · {euros(c.budget)} al día · Anuncios:{" "}
+                    {c.ads.length ? c.ads.map(status).join(", ") : "ninguno"}
+                  </p>
+                  <p>
+                    {euros(c.spend)} gastados · {c.impressions} impresiones ·{" "}
+                    {c.clicks} clics en el enlace · {c.purchases} compras ·{" "}
+                    {c.cost == null
+                      ? "sin coste por compra"
+                      : euros(c.cost) + " por compra"}
                   </p>
                 </article>
               ))}
