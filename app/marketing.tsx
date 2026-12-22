@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { day, euros } from "../lib/model";
 import { agenda, type Post } from "../lib/editorial";
+import { Gallery, ImageForm, useImages } from "./images";
 const empty: Post = {
   id: "",
   channel: "Instagram",
@@ -60,6 +61,31 @@ export function Marketing({
     [brief, setBrief] = useState(""),
     [report, setReport] =
       useState<Awaited<ReturnType<typeof import("../lib/meta").campaigns>>>();
+  const pictures = useImages(api);
+  const gallery = (
+    <Gallery
+      items={pictures.items}
+      products={products}
+      busy={busy}
+      use={(i) => {
+        setDraft({
+          ...draft,
+          imageId: i.id,
+          productId: i.product,
+        });
+        if (tab !== "Generador IA") go("Generador IA");
+      }}
+      remove={(i) => {
+        if (confirm("¿Eliminar esta imagen? No se puede recuperar."))
+          void run(async () => {
+            await api("deleteImage", { id: i.id });
+            if (draft.imageId === i.id) setDraft({ ...draft, imageId: undefined });
+            await pictures.load();
+            setPosts((await api("editorial")).posts);
+          });
+      }}
+    />
+  );
   const network = tab === "Instagram" || tab === "Facebook" ? tab : "";
   const visible = agenda(posts, network || filter);
   const product = products.find((p) => p.id === draft.productId);
@@ -257,6 +283,7 @@ export function Marketing({
           </div>
         </section>
       )}
+      {tab === "Biblioteca multimedia" && gallery}
       {(tab === "Campañas publicitarias" || tab === "Rendimiento") && (
         <section className="panel">
           <h2>{tab} · Últimos 7 días</h2>
@@ -435,12 +462,34 @@ export function Marketing({
                     >
                       Generar texto
                     </button>
+                    <ImageForm
+                      api={api}
+                      productId={draft.productId}
+                      brief={brief}
+                      vertical={draft.format !== "Publicación"}
+                      load={pictures.load}
+                      run={run}
+                    />
                   </>
                 ) : (
                   <button type="button" onClick={settings}>
                     Conectar OpenAI en Ajustes
                   </button>
                 ))}
+              {draft.imageId && (
+                <p className="chosen">
+                  <img
+                    src={"/api/image/" + draft.imageId}
+                    alt="Imagen elegida para el borrador"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setDraft({ ...draft, imageId: undefined })}
+                  >
+                    Quitar imagen
+                  </button>
+                </p>
+              )}
               <label>
                 Texto o guion
                 <textarea
@@ -461,7 +510,7 @@ export function Marketing({
               </button>
             )}
           </form>
-          <section className="panel">
+          {tab === "Generador IA" ? gallery : <section className="panel">
             <div className="row">
               <h2>{network || "Calendario"}</h2>
               {!network && (
@@ -540,6 +589,15 @@ export function Marketing({
                 <small>
                   {products.find((x) => x.id === p.productId)?.title}
                 </small>
+                {p.imageId && (
+                  <p className="chosen">
+                    <img
+                      src={"/api/image/" + p.imageId}
+                      loading="lazy"
+                      alt="Imagen del borrador"
+                    />
+                  </p>
+                )}
                 <p style={{ whiteSpace: "pre-wrap" }}>{p.text}</p>
                 <button disabled={busy} onClick={() => load(p)}>
                   Editar
@@ -559,7 +617,7 @@ export function Marketing({
                 </button>
               </article>
             ))}
-          </section>
+          </section>}
         </div>
       )}
     </>

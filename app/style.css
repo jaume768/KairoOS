@@ -684,3 +684,16 @@ i.ok {
 .calendar-grid button{padding:5px 0;flex-direction:column;gap:0}
 .calendar-grid button[aria-pressed=true]{background:var(--lime)}
 .calendar-grid button small{color:var(--green)}
+
+.image-form{border:1px solid var(--line);border-radius:10px;padding:14px;margin:16px 0;min-width:0}
+.image-form legend{font-weight:700;padding:0 6px}
+.image-form>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0 12px}
+.image-form select{width:100%;min-width:0}
+.image-form small{display:block;margin:10px 0}
+.generated{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:20px}
+.generated article{display:flex;flex-direction:column;gap:6px;min-width:0}
+.generated img,.generated .making{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:10px;display:block}
+.generated .making{background:var(--line);display:grid;place-items:center;margin:0}
+.generated div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chosen img{width:140px;border-radius:10px;display:block;margin-bottom:8px}
+.mailbox section.panel:has(.generated){max-height:none}

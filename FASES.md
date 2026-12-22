@@ -2,6 +2,13 @@
 
 Actualizado el 22 de diciembre de 2026.
 
+**22/12/2026 · Imágenes con IA en Marketing**
+
+- Generador IA crea fotos de estilo Kazairo a partir de las fotos del producto en Shopify y las indicaciones. Ocho escenas, modelo, parte delantera o trasera, 4:5 o 9:16. El estilo está en lib/scenes.ts y sale del análisis de las seis publicaciones de @kazairo_store.
+- Rápida usa gpt-image-2.6-flare en calidad media y Máxima usa gpt-image-2.6-sunburst en alta. Unos 0,07 $ por imagen en las pruebas. Límite de 40 al día, 2 a la vez y 200 guardadas.
+- Las imágenes se guardan en la tabla images de PostgreSQL, entran en la copia diaria y solo se ven con sesión. Se pueden vincular a un borrador, descargar o eliminar. Sin publicación automática.
+- 26 pruebas correctas. Pantalla comprobada a 390 y 1400 px con base de datos temporal. Desplegado como FqSCQPNTl4oc_gioK7D8v con una imagen real generada en producción. Copia previa en /srv/kairo-os/releases/kairo-20261222-imagenes e imagen anterior kairo-os-app:before-kairo-20261222-imagenes.
+
 **22/12/2026 · Meta automático, campañas y costes**
 
 - Meta Ads y perfiles se consultan solos cada 15 minutos. Ante un error se conserva el último informe y se avisa en Ajustes. El gasto diario de los últimos 32 días entra en el resultado. Un importe anotado a mano sustituye al de Meta ese día.

@@ -1,4 +1,4 @@
-import { catalog, sales } from "./queries";
+import { catalog, photos, sales } from "./queries";
 import { db, get, put, open, seal, log } from "./db";
 import type { Snapshot } from "./model";
 const host = "pmr62y-88.myshopify.com";
@@ -20,7 +20,7 @@ async function request(
   if (data.errors?.length) throw Error("Shopify GraphQL");
   return data;
 }
-export async function readShop(id: string, secret: string) {
+async function login(id: string, secret: string): Promise<string> {
   const { access_token } = await request(
     "/admin/oauth/access_token",
     new URLSearchParams({
@@ -31,6 +31,28 @@ export async function readShop(id: string, secret: string) {
     { "Content-Type": "application/x-www-form-urlencoded" },
   );
   if (!access_token) throw Error("Token");
+  return access_token;
+}
+// Hasta cuatro fotos del producto, la principal primero.
+export async function productPhotos(productId: string): Promise<string[]> {
+  const [id, secret] = JSON.parse(open(await get("shop", "")));
+  const { data } = await request(
+    "/admin/api/2026-10/graphql.json",
+    JSON.stringify({ query: photos, variables: { id: productId } }),
+    {
+      "Content-Type": "application/json",
+      "X-Shopify-Access-Token": await login(id, secret),
+    },
+  );
+  return (data.product?.media.nodes ?? [])
+    .map((m: any) => m.preview?.image?.url)
+    .filter((u: unknown): u is string =>
+      String(u).startsWith("https://cdn.shopify.com/"),
+    )
+    .map((u: string) => u + (u.includes("?") ? "&" : "?") + "width=1200");
+}
+export async function readShop(id: string, secret: string) {
+  const access_token = await login(id, secret);
   const time = new Date().toISOString();
   const filter =
     "created_at:>=" +

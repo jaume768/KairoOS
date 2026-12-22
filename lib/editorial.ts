@@ -6,6 +6,7 @@ export const post = z
       .string()
       .regex(/^gid:\/\/shopify\/Product\/\d+$/)
       .optional(),
+    imageId: z.string().uuid().optional(),
     channel: z.enum(["Instagram", "Facebook"]),
     format: z.enum(["Publicación", "Reel", "Historia"]),
     date: z.string().date(),

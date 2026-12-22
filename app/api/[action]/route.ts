@@ -1,4 +1,5 @@
 import { post } from "../../../lib/editorial";
+import { listImages, startImage } from "../../../lib/images";
 import { readAds, campaigns, socialReport } from "../../../lib/meta";
 import {
   readMail,
@@ -103,6 +104,17 @@ export async function POST(
       return text
         ? reply({ text: text.slice(0, 2200) })
         : fail("Revisa la conexión de OpenAI.");
+    }
+    if (action === "images") return reply({ items: await listImages() });
+    if (action === "createImage") {
+      const started = await startImage(body);
+      return typeof started === "string" ? fail(started) : reply(started);
+    }
+    if (action === "deleteImage") {
+      const image = z.string().uuid().parse(body.id);
+      await db`delete from images where id=${image}`;
+      await db`update kv set v=v-'imageId' where k like 'editorial:%' and v->>'imageId'=${image}`;
+      return reply({});
     }
     if (action === "campaigns") {
       const ads = await get<{ secret: string } | null>("metaAds", null);
