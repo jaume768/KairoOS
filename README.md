@@ -1,6 +1,6 @@
 # Kairo OS
 
-Panel privado de Kazairo. Ver [FASES.md](FASES.md) para el estado, la conexión de cuentas y los pasos pendientes.
+Panel privado de Kazairo. Ver [FASES.md](FASES.md) para el estado, la conexión de cuentas y los pasos pendientes, y [docs/](docs/README.md) para las decisiones de negocio de la tienda.
 
 ## Estructura
 
